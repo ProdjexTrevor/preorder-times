@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/close-preorders",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/process-charges",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/retry-failed",
+      "schedule": "0 * * * *"
+    }
+  ]
+}

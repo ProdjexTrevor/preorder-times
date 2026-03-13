@@ -1,9 +1,17 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCents, formatDate } from "@/lib/utils";
+import { ProcessChargesButton } from "@/components/admin/ProcessChargesButton";
+import { RetryFailedButton } from "@/components/admin/RetryFailedButton";
 
 export default async function AdminPaymentsPage() {
   const supabase = createAdminClient();
+
+  const { count: pendingCount } = await supabase
+    .from("preorders")
+    .select("id", { count: "exact", head: true })
+    .eq("payment_status", "payment_pending_attempt");
+
   const { data: attempts } = await supabase
     .from("payment_attempts")
     .select("id, preorder_id, status, amount_cents, failure_code, failure_message, created_at")
@@ -17,7 +25,29 @@ export default async function AdminPaymentsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Payments</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">Payments</h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <ProcessChargesButton />
+          <RetryFailedButton />
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="p-4">
+          <p className="text-sm text-muted-foreground">
+            <strong>Manual POC:</strong> Close campaigns from the Campaigns page, then run
+            &quot;Process charges&quot; here to charge all pending preorders. Use
+            &quot;Retry failed&quot; to move retry_scheduled preorders back to pending, then
+            run &quot;Process charges&quot; again.
+          </p>
+          {(pendingCount ?? 0) > 0 && (
+            <p className="text-sm mt-2 font-medium">
+              {pendingCount} preorder(s) pending charge.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <div>
         <h2 className="font-semibold mb-4">Failed charges ({failedPreorders?.length ?? 0})</h2>

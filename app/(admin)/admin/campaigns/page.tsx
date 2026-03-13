@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
+import { CloseCampaignButton } from "@/components/admin/CloseCampaignButton";
 
 export default async function AdminCampaignsPage() {
   const supabase = createAdminClient();
@@ -44,7 +45,13 @@ export default async function AdminCampaignsPage() {
                     <td className="p-4 text-muted-foreground">
                       {formatDate(c.ends_at)}
                     </td>
-                    <td className="p-4">
+                    <td className="p-4 flex flex-wrap items-center gap-2">
+                      {(c.status === "active" || c.status === "scheduled") && (
+                        <CloseCampaignButton
+                          campaignId={c.id}
+                          campaignName={c.name}
+                        />
+                      )}
                       <Link href={`/admin/campaigns/${c.id}/edit`}>
                         <Button variant="outline" size="sm">
                           Edit
